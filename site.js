@@ -1,6 +1,6 @@
-/* LUUM landing: waitlist signup via FormSubmit */
+/* LUUM landing: waitlist signup via /api/waitlist (Resend) */
 (function () {
-  var ENDPOINT = 'https://formsubmit.co/ajax/hello@wearluum.com';
+  var ENDPOINT = 'https://luumstudio-api.vercel.app/api/waitlist'; /* fallback; the form's action attribute wins */
   var BEAT = 500; /* ms of "Joining…" before the thank-you */
   var okEmail = function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); };
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -41,13 +41,14 @@
       }
       inp.classList.remove('is-bad'); inp.removeAttribute('aria-invalid');
 
-      var honey = f.querySelector('input[name=_honey]');
+      var honey = f.querySelector('input[name=website]');
       if (honey && honey.value) { showThanks(); return; } /* bot filled the trap: no request */
 
       /* Thank-you shows after a short beat; the signup is sent in the background.
          Form-encoded body = simple CORS request (no preflight), and keepalive lets it finish. */
-      var params = new URLSearchParams(new FormData(f));
+      var params = new URLSearchParams();
       params.set('email', inp.value.trim());
+      params.set('website', honey ? honey.value : '');
       setBusy(true);
       try {
         fetch(f.getAttribute('action') || ENDPOINT, {
