@@ -1,20 +1,9 @@
 /* LUUM landing: waitlist signup via FormSubmit */
 (function () {
   var ENDPOINT = 'https://formsubmit.co/ajax/hello@wearluum.com';
-  var TIMEOUT = 90000; /* FormSubmit can take 60-75s to answer */
-  var FAIL = 'Sorry, something went wrong. Please try again in a moment.';
-  var SLOW = 'That took longer than usual. Please try again.';
+  var BEAT = 500; /* ms of "Joining…" before the thank-you */
   var okEmail = function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); };
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function isAccepted(body) {
-    if (!body || typeof body !== 'object') return false;
-    var s = body.success;
-    if (s === true || s === 'true') return true;
-    /* Before the owner activates the form, FormSubmit replies success:"false" with
-       "This form needs Activation…". The signup still reached FormSubmit, so the visitor sees a thank-you. */
-    return /needs activation|activate form/i.test(String(body.message || ''));
-  }
 
   [].forEach.call(document.querySelectorAll('[data-wl-form]'), function (f) {
     var busy = false;
@@ -55,38 +44,20 @@
       var honey = f.querySelector('input[name=_honey]');
       if (honey && honey.value) { showThanks(); return; } /* bot filled the trap: no request */
 
-      var data = {};
-      new FormData(f).forEach(function (v, k) { data[k] = v; });
-      data.email = inp.value.trim();
-
+      /* Thank-you shows after a short beat; the signup is sent in the background.
+         Form-encoded body = simple CORS request (no preflight), and keepalive lets it finish. */
+      var params = new URLSearchParams(new FormData(f));
+      params.set('email', inp.value.trim());
       setBusy(true);
-      var ctrl = window.AbortController ? new AbortController() : null;
-      var timedOut = false;
-      var timer = setTimeout(function () { timedOut = true; if (ctrl) ctrl.abort(); }, TIMEOUT);
-
-      fetch(f.getAttribute('action') || ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(data),
-        signal: ctrl ? ctrl.signal : undefined
-      })
-        .then(function (r) {
-          return r.text().then(function (t) {
-            var j = null; try { j = JSON.parse(t); } catch (e) {}
-            return { ok: r.ok, body: j };
-          });
-        })
-        .then(function (res) {
-          clearTimeout(timer);
-          if (isAccepted(res.body)) { showThanks(); return; } /* stays busy: form is gone */
-          setBusy(false);
-          msg.textContent = FAIL;
-        })
-        .catch(function () {
-          clearTimeout(timer);
-          setBusy(false);
-          msg.textContent = timedOut ? SLOW : FAIL;
-        });
+      try {
+        fetch(f.getAttribute('action') || ENDPOINT, {
+          method: 'POST',
+          keepalive: true,
+          headers: { 'Accept': 'application/json' },
+          body: params
+        }).catch(function () {});
+      } catch (err) {}
+      setTimeout(showThanks, BEAT);
     });
   });
 })();
