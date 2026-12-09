@@ -47,3 +47,29 @@ button,input{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+/* loading state */
+.uf button{display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:opacity .4s var(--ease)}
+.uf__spin{display:none;width:12px;height:12px;border-radius:50%;border:1px solid currentColor;border-top-color:transparent;animation:uf-spin .9s linear infinite}
+.uf.is-busy .uf__spin{display:block}
+.uf.is-busy button,.uf.is-busy button:disabled{opacity:.75}
+.uf.is-busy input[type=email]{opacity:.6}
+@keyframes uf-spin{to{rotate:360deg}}
+
+/* thank-you */
+.ld__below{transition:opacity .55s var(--ease)}
+.ld__below.is-leaving{animation:none;opacity:0}
+.ty{display:grid;justify-items:center;gap:18px;width:100%;outline:0}
+.ty[hidden],.uf[hidden]{display:none}
+.ty__icon{width:58px;height:58px;margin-bottom:6px;overflow:visible}
+.ty__ring,.ty__check{fill:none;stroke:var(--taupe);stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.ty__ring{stroke-dasharray:183;stroke-dashoffset:183;transform:rotate(-90deg);transform-origin:32px 32px;animation:ty-draw 1.3s var(--ease) .15s forwards}
+.ty__check{stroke:var(--cocoa);stroke-dasharray:36;stroke-dashoffset:36;animation:ty-draw .7s var(--ease) 1.05s forwards}
+.ty__k{font:300 .82rem/1.3 var(--k-display);letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:var(--cocoa);animation:fade-up 1s var(--ease) 1.3s both}
+.ty__sub{font:300 .84rem/1.7 var(--k-body);letter-spacing:.03em;color:var(--taupe-d);animation:fade-up 1s var(--ease) 1.6s both}
+@keyframes ty-draw{to{stroke-dashoffset:0}}
+
+@media (prefers-reduced-motion:reduce){
+  .ty__ring,.ty__check{stroke-dashoffset:0}
+  .uf__spin{border-top-color:currentColor;opacity:.6}
+}
